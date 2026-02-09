@@ -1,0 +1,1283 @@
+﻿
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三层复习站</title>
+  <style>
+    :root {
+      --o: #FF6B35;
+      --y: #FFD166;
+      --g: #06D6A0;
+      --b: #118AB2;
+      --p: #7B68EE;
+      --bg: #FFF9F0;
+      --warm: #FFF5EB;
+      --card: #FFFFFF;
+      --text: #2D3436;
+      --sub: #636E72;
+      --line: #F1E4D8;
+      --ok: #27AE60;
+      --err: #E74C3C;
+      --sf: 0 4px 20px rgba(255, 107, 53, 0.15);
+      --ff: 0 10px 34px rgba(0, 0, 0, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    .bg-decoration {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-shape {
+      position: absolute;
+      border-radius: 50%;
+      opacity: .35;
+      animation: float 18s ease-in-out infinite;
+    }
+
+    .bg-shape:nth-child(1) {
+      width: 360px;
+      height: 360px;
+      top: -130px;
+      right: -90px;
+      background: linear-gradient(135deg, var(--y), var(--o));
+    }
+
+    .bg-shape:nth-child(2) {
+      width: 230px;
+      height: 230px;
+      left: -80px;
+      bottom: 8%;
+      background: linear-gradient(135deg, var(--g), var(--b));
+      animation-delay: -6s;
+    }
+
+    .bg-shape:nth-child(3) {
+      width: 180px;
+      height: 180px;
+      right: 9%;
+      top: 44%;
+      background: linear-gradient(135deg, var(--p), var(--b));
+      animation-delay: -10s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-26px) rotate(10deg); }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(1060px, 92vw);
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+
+    .upload-view .title {
+      text-align: center;
+      font-size: clamp(32px, 4.5vw, 52px);
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--o), var(--p));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
+      letter-spacing: .8px;
+    }
+
+    .upload-view .subtitle {
+      text-align: center;
+      color: var(--sub);
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    .upload-shell {
+      background: var(--card);
+      border-radius: 26px;
+      box-shadow: var(--ff);
+      padding: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(120deg, rgba(255, 107, 53, .08), transparent 28%),
+        linear-gradient(300deg, rgba(123, 104, 238, .08), transparent 25%);
+    }
+
+    .module-head {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 14px;
+    }
+
+    .module-head h2 {
+      font-size: 24px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .module-head p {
+      color: var(--sub);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .upload-zone {
+      position: relative;
+      z-index: 1;
+      border: 2.5px dashed #FFD7BF;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #FFF9F3, #FFF3E9);
+      min-height: 300px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 20px;
+      transition: all .25s ease;
+      cursor: pointer;
+    }
+
+    .upload-zone:hover {
+      border-color: #FFB68D;
+      box-shadow: var(--sf);
+      transform: translateY(-2px);
+    }
+
+    .upload-zone .icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--o), #FF8C42);
+      color: #fff;
+      font-size: 34px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+      box-shadow: 0 8px 20px rgba(255, 107, 53, .35);
+    }
+    .upload-zone h3 { font-size: 20px; margin-bottom: 8px; color: #3E4C59; }
+    .upload-zone p { color: var(--sub); font-size: 14px; line-height: 1.7; max-width: 560px; }
+
+    .file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .file-meta { position: relative; z-index: 1; margin-top: 10px; color: var(--sub); font-size: 13px; text-align: center; line-height: 1.6; }
+
+    .btn-row { position: relative; z-index: 1; margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn { border: none; border-radius: 999px; padding: 11px 20px; font-size: 14px; font-weight: 700; cursor: pointer; transition: all .25s ease; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .btn-main { color: #fff; background: linear-gradient(135deg, var(--o), #FF8C42); box-shadow: 0 6px 18px rgba(255, 107, 53, .35); }
+    .btn-main:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255, 107, 53, .44); }
+
+    .btn-sub { background: #FFF1E7; color: #E85D04; border: 2px solid #FFDCC8; }
+    .btn-sub:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--sf); }
+
+    .status { min-height: 20px; text-align: center; font-size: 13px; color: var(--sub); margin-top: 8px; }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+
+    .result-page { background: var(--card); border-radius: 26px; box-shadow: var(--ff); overflow: hidden; }
+
+    .result-top {
+      padding: 14px 18px;
+      border-bottom: 1px solid #F5E6DA;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #FFF6EE, #FFFDF8);
+    }
+
+    .result-brand { display: flex; align-items: center; gap: 10px; }
+    .result-brand .dot { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, var(--o), var(--p)); color: #fff; display: grid; place-items: center; font-size: 18px; box-shadow: var(--sf); }
+    .result-brand h2 { font-size: 19px; margin-bottom: 2px; }
+    .result-brand p { font-size: 12px; color: var(--sub); }
+
+    .hero {
+      padding: 18px;
+      background:
+        linear-gradient(135deg, rgba(255, 107, 53, .08), transparent 30%),
+        linear-gradient(300deg, rgba(123, 104, 238, .07), transparent 30%),
+        #fff;
+      border-bottom: 1px solid #F5E6DA;
+    }
+
+    .hero h3 { font-size: 22px; margin-bottom: 8px; }
+    .hero p { color: var(--sub); font-size: 14px; line-height: 1.7; }
+
+    .hero-grid { margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .hero-item { border: 1px solid #F1E4D8; border-radius: 12px; background: #FFFDFB; padding: 10px; }
+    .hero-item .k { font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+    .hero-item .v { font-size: 13px; color: #4E5968; line-height: 1.5; }
+
+    .module { padding: 18px; border-top: 1px solid #F5E6DA; position: relative; }
+    .module::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(255, 107, 53, .04) 1px, transparent 1px); background-size: 100% 36px; opacity: .35; }
+    .module > * { position: relative; z-index: 1; }
+    .module h4 { font-size: 24px; margin-bottom: 6px; }
+    .module .desc { color: var(--sub); font-size: 14px; line-height: 1.7; margin-bottom: 12px; }
+
+    .empty,.loading { border: 2px dashed #E7DDD2; border-radius: 14px; padding: 14px; text-align: center; color: var(--sub); line-height: 1.7; background: var(--warm); }
+    .loading::before { content: ""; width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(255, 107, 53, .30); border-top-color: var(--o); display: block; margin: 0 auto 8px; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .plan-cockpit {
+      border: 2px solid #F4DFCF;
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, rgba(255, 107, 53, .06), transparent 32%),
+        linear-gradient(315deg, rgba(123, 104, 238, .06), transparent 34%),
+        #FFFEFC;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 18px rgba(255, 107, 53, .10);
+    }
+
+    .cockpit-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cockpit-item {
+      border: 1px solid #F2E2D5;
+      border-radius: 12px;
+      background: #FFF;
+      padding: 8px 10px;
+    }
+
+    .cockpit-item .k {
+      font-size: 11px;
+      color: var(--sub);
+      margin-bottom: 3px;
+    }
+
+    .cockpit-item .v {
+      font-size: 13px;
+      color: #4E5968;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .step-flow {
+      display: grid;
+      gap: 10px;
+    }
+
+    .step-row {
+      border: 2px solid #F0E3D8;
+      border-radius: 14px;
+      background: #fff;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 180px 1fr 122px;
+      gap: 10px;
+      align-items: stretch;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .step-row::after {
+      content: "";
+      position: absolute;
+      right: -20px;
+      top: -18px;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      opacity: .08;
+    }
+
+    .step-row.s1::after { background: #FF6B35; }
+    .step-row.s2::after { background: #06D6A0; }
+    .step-row.s3::after { background: #7B68EE; }
+
+    .step-side {
+      border-radius: 10px;
+      background: #FFF8F2;
+      border: 1px solid #F3DFD0;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .step-no {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .5px;
+      color: #CC6A29;
+    }
+
+    .step-side h5 {
+      font-size: 16px;
+      color: #374151;
+    }
+
+    .step-main {
+      border-radius: 10px;
+      background: #FFF;
+      border: 1px solid #F4E8DE;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+    }
+
+    .step-act {
+      border-radius: 10px;
+      background: #FFF8F2;
+      border: 1px solid #F3DFD0;
+      padding: 8px;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-act .btn {
+      width: 100%;
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+    .pill { font-size: 11px; color: #fff; border-radius: 999px; padding: 4px 8px; font-weight: 700; }
+    .pill.orange { background: linear-gradient(135deg, #FF6B35, #FF8C42); }
+    .pill.green { background: linear-gradient(135deg, #06D6A0, #22C55E); }
+    .pill.purple { background: linear-gradient(135deg, #7B68EE, #6366F1); }
+    .step-text { flex: 1; white-space: pre-wrap; color: #3E4C59; font-size: 14px; line-height: 1.72; }
+
+    .insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .insight-card { border: 2px solid var(--line); border-radius: 14px; background: #fff; padding: 12px; }
+    .insight-card h6 { font-size: 14px; margin-bottom: 8px; color: #4E5968; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid #EADACA; background: #FFF8F3; color: #6B4D2D; }
+
+    .feedback-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 12px; }
+    .pane { border: 2px solid var(--line); border-radius: 14px; background: #fff; padding: 12px; }
+    .pane .cap { margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #3E4C59; }
+    .tag { font-size: 11px; padding: 4px 8px; border-radius: 999px; border: 1px solid #CDE6FF; background: #EBF6FF; color: #1D74C4; font-weight: 700; }
+    .tag.warn { border-color: #FFE1B9; background: #FFF6E8; color: #B96D00; }
+    .pane textarea { width: 100%; min-height: 190px; border: 2px solid #F2EAE2; border-radius: 12px; padding: 10px; font-size: 14px; line-height: 1.65; resize: vertical; color: var(--text); }
+    .pane textarea:focus { outline: none; border-color: #FFB38D; box-shadow: 0 0 0 3px rgba(255, 107, 53, .15); }
+
+    .voice-wave-wrap {
+      margin-top: 9px;
+      border: 1px solid #F2E3D7;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #FFF9F3, #FFFDF9);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: border-color .3s ease, box-shadow .3s ease, background .3s ease;
+    }
+
+    .voice-wave-wrap.active {
+      border-color: #FFC8A7;
+      background: linear-gradient(135deg, #FFF6EE, #FFFDF8);
+      box-shadow: 0 0 0 3px rgba(255, 107, 53, .12), 0 8px 16px rgba(255, 107, 53, .12);
+    }
+
+    .voice-wave {
+      flex: 1;
+      min-width: 120px;
+      height: 24px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .voice-wave span {
+      width: 4px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FF8C42, #FF6B35);
+      transform-origin: center bottom;
+      transform: scaleY(.55);
+      opacity: .45;
+      transition: transform .32s ease, opacity .32s ease, box-shadow .32s ease;
+    }
+
+    .voice-wave span:nth-child(1) { animation-delay: -0.02s; }
+    .voice-wave span:nth-child(2) { animation-delay: -0.14s; }
+    .voice-wave span:nth-child(3) { animation-delay: -0.26s; }
+    .voice-wave span:nth-child(4) { animation-delay: -0.38s; }
+    .voice-wave span:nth-child(5) { animation-delay: -0.5s; }
+    .voice-wave span:nth-child(6) { animation-delay: -0.62s; }
+    .voice-wave span:nth-child(7) { animation-delay: -0.74s; }
+    .voice-wave span:nth-child(8) { animation-delay: -0.86s; }
+    .voice-wave span:nth-child(9) { animation-delay: -0.98s; }
+    .voice-wave span:nth-child(10) { animation-delay: -1.1s; }
+    .voice-wave span:nth-child(11) { animation-delay: -1.22s; }
+    .voice-wave span:nth-child(12) { animation-delay: -1.34s; }
+
+    .voice-wave.active span {
+      animation: voicePulse 1.05s ease-in-out infinite;
+      opacity: 1;
+      box-shadow: 0 0 10px rgba(255, 107, 53, .35);
+    }
+
+    .voice-wave-text {
+      font-size: 12px;
+      color: #A76B40;
+      font-weight: 700;
+      white-space: nowrap;
+      min-width: 84px;
+      text-align: right;
+      transition: color .3s ease, transform .3s ease;
+    }
+
+    .voice-wave-wrap.active .voice-wave-text {
+      color: #E4681B;
+      animation: voiceTextBreath 1.4s ease-in-out infinite;
+    }
+
+    @keyframes voicePulse {
+      0%, 100% { transform: scaleY(.5); }
+      25% { transform: scaleY(2.1); }
+      50% { transform: scaleY(1.1); }
+      75% { transform: scaleY(2.7); }
+    }
+
+    @keyframes voiceTextBreath {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-1px); }
+    }
+
+    .feedback-wrap { min-height: 276px; }
+    .feedback-list { display: grid; gap: 9px; }
+    .fb-item { border: 1px solid #F2E6DA; border-radius: 10px; background: #FFFDFB; padding: 10px; }
+    .fb-item h6 { font-size: 13px; margin-bottom: 7px; color: #4E5968; }
+    .fb-item ul { list-style: none; display: grid; gap: 6px; font-size: 13px; line-height: 1.6; color: #4E5968; }
+    .fb-item li { position: relative; padding-left: 12px; }
+    .fb-item li::before { content: "•"; position: absolute; left: 0; color: var(--g); }
+    .advice { margin-top: 8px; border: 1px solid #CDEFD8; background: #ECFDF4; border-radius: 10px; padding: 9px; color: #226941; font-size: 13px; line-height: 1.6; white-space: pre-wrap; min-height: 46px; }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 8;
+      background: rgba(45, 52, 54, .92);
+      color: #fff;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all .24s ease;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 980px) {
+      .hero-grid,.cockpit-bar,.insight-grid,.feedback-grid { grid-template-columns: 1fr; }
+      .step-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-decoration">
+    <div class="bg-shape"></div>
+    <div class="bg-shape"></div>
+    <div class="bg-shape"></div>
+  </div>
+
+  <main class="app">
+    <section id="uploadView" class="upload-view">
+      <h1 class="title">三层复习站</h1>
+      <p class="subtitle">上传本节课材料后，AI 将自动生成三层复习方案，并支持口头复述实时诊断。</p>
+
+      <div class="upload-shell">
+        <div class="module-head">
+          <h2>上传课堂知识</h2>
+          <p>仅保留上传入口。上传后点击“开始复习”，系统将进入复习方案页。</p>
+        </div>
+
+        <label class="upload-zone" for="sourceFile">
+          <div>
+            <div class="icon">📘</div>
+            <h3>教材/课文/板书/讲义/笔记（必填）</h3>
+            <p>点击此区域上传图片材料。建议上传清晰、完整内容，便于模型提取课堂知识结构。</p>
+          </div>
+        </label>
+
+        <input id="sourceFile" class="file-input" type="file" accept="image/*" />
+        <p id="fileMeta" class="file-meta">尚未上传材料。</p>
+
+        <div class="btn-row">
+          <button id="startReviewBtn" class="btn btn-main">开始复习</button>
+          <button id="resetUploadBtn" class="btn btn-sub">重新选择</button>
+        </div>
+
+        <p id="uploadStatus" class="status"></p>
+      </div>
+    </section>
+    <section id="resultView" class="result-page hidden">
+      <div class="result-top">
+        <div class="result-brand">
+          <div class="dot">📚</div>
+          <div>
+            <h2>三层复习站</h2>
+            <p>课堂知识结构化复习中心</p>
+          </div>
+        </div>
+        <button id="backUploadBtn" class="btn btn-sub">重新上传课堂知识</button>
+      </div>
+
+      <div class="hero">
+        <h3 id="heroTitle">复习任务已创建</h3>
+        <p id="heroDesc">系统已基于你上传的课堂材料生成复习路径，建议按三步走顺序完成本轮复习。</p>
+        <div class="hero-grid">
+          <div class="hero-item"><div class="k">复习目标</div><div class="v" id="metaGoal">快速建立知识框架</div></div>
+          <div class="hero-item"><div class="k">处理材料</div><div class="v" id="metaFile">未上传</div></div>
+          <div class="hero-item"><div class="k">建议动作</div><div class="v">先读三层方案，再做口头复述</div></div>
+        </div>
+      </div>
+
+      <section class="module">
+        <h4>复习方案三步走</h4>
+        <p class="desc">从“极速回忆 → 结构梳理 → 深度吸收”逐层推进，让课堂知识更快进入长期记忆。</p>
+        <p id="resultStatus" class="status"></p>
+        <div id="resultLoading" class="loading hidden">AI 正在生成复习方案，请稍候…</div>
+
+        <div id="resultContent" class="hidden">
+          <div class="plan-cockpit">
+            <div class="cockpit-bar">
+              <div class="cockpit-item"><div class="k">方案模式</div><div class="v">三层递进复习引擎</div></div>
+              <div class="cockpit-item"><div class="k">复习节奏</div><div class="v">30秒 → 3分钟 → 10分钟</div></div>
+              <div class="cockpit-item"><div class="k">执行建议</div><div class="v">先快后深，最后复述输出</div></div>
+            </div>
+
+            <div class="step-flow">
+              <article class="step-row s1">
+                <div class="step-side">
+                  <span class="step-no">STEP 01</span>
+                  <h5>30 秒速览 <span class="pill orange">超短记忆</span></h5>
+                </div>
+                <div class="step-main"><p id="t30" class="step-text"></p></div>
+                <div class="step-act"><button class="btn btn-sub" data-copy="t30">复制本层</button></div>
+              </article>
+
+              <article class="step-row s2">
+                <div class="step-side">
+                  <span class="step-no">STEP 02</span>
+                  <h5>3 分钟复习 <span class="pill green">结构回顾</span></h5>
+                </div>
+                <div class="step-main"><p id="t3" class="step-text"></p></div>
+                <div class="step-act"><button class="btn btn-sub" data-copy="t3">复制本层</button></div>
+              </article>
+
+              <article class="step-row s3">
+                <div class="step-side">
+                  <span class="step-no">STEP 03</span>
+                  <h5>10 分钟深读 <span class="pill purple">深入理解</span></h5>
+                </div>
+                <div class="step-main"><p id="t10" class="step-text"></p></div>
+                <div class="step-act"><button class="btn btn-sub" data-copy="t10">复制本层</button></div>
+              </article>
+            </div>
+          </div>
+
+          <div class="insight-grid">
+            <div class="insight-card"><h6>核心知识点清单</h6><div id="core" class="chips"></div></div>
+            <div class="insight-card"><h6>关键术语清单</h6><div id="term" class="chips"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="module">
+        <h4>口头复述实时反馈</h4>
+        <p class="desc">复述过程中系统会持续给出漏讲点、逻辑跳步、术语误用提醒，帮助你快速优化表达。</p>
+
+        <div class="feedback-grid">
+          <div class="pane">
+            <div class="cap">复述文本区 <span id="speechTag" class="tag">语音能力检测中</span></div>
+            <textarea id="speechText" placeholder="你可以开始口头复述，也可以直接手动输入复述文本。"></textarea>
+            <div class="btn-row">
+              <button id="startSpeechBtn" class="btn btn-main">开始语音复述</button>
+              <button id="stopSpeechBtn" class="btn btn-sub" disabled>停止语音</button>
+              <button id="manualAnalyzeBtn" class="btn btn-sub">手动分析一次</button>
+              <button id="clearSpeechBtn" class="btn btn-sub">清空复述</button>
+            </div>
+
+            <div class="voice-wave-wrap" aria-hidden="true">
+              <div id="voiceWave" class="voice-wave">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <span id="voiceWaveText" class="voice-wave-text">待机中</span>
+            </div>
+
+            <p id="speechStatus" class="status"></p>
+          </div>
+
+          <div class="pane feedback-wrap">
+            <div class="cap">AI 反馈看板 <span id="feedbackTag" class="tag warn">等待分析</span></div>
+            <div id="feedbackEmpty" class="empty">请先完成“开始复习”并进行复述。</div>
+            <div id="feedbackLoading" class="loading hidden">AI 正在分析复述内容…</div>
+            <div id="feedbackBox" class="hidden">
+              <div class="feedback-list">
+                <section class="fb-item"><h6>漏讲点</h6><ul id="missingList"></ul></section>
+                <section class="fb-item"><h6>逻辑跳步</h6><ul id="logicList"></ul></section>
+                <section class="fb-item"><h6>术语误用</h6><ul id="termList"></ul></section>
+              </div>
+              <div id="overallAdvice" class="advice"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import OpenAI from "https://cdn.jsdelivr.net/npm/openai@4.79.2/+esm";
+    const APP_CONFIG = {
+      apiBaseUrl: "https://api.linapi.net/v1",
+      apiKey: "sk-mTmMGee98f7ANa2LdRHsrKKRlCiw0P6AOFJfw9AfSvysO3VX",
+      model: "gemini-3-pro-preview",
+      timeoutMs: 45000
+    };
+
+    const client = new OpenAI({
+      apiKey: APP_CONFIG.apiKey,
+      baseURL: APP_CONFIG.apiBaseUrl,
+      dangerouslyAllowBrowser: true
+    });
+
+    const state = {
+      imageDataUrl: "",
+      fileName: "",
+      generating: false,
+      result: null,
+      analyzing: false,
+      transcript: "",
+      lastTranscript: "",
+      debounceTimer: null,
+      speechSupported: false,
+      recognition: null,
+      recording: false,
+      keepSpeech: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const dom = {
+      uploadView: $("uploadView"),
+      resultView: $("resultView"),
+      sourceFile: $("sourceFile"),
+      fileMeta: $("fileMeta"),
+      startReviewBtn: $("startReviewBtn"),
+      resetUploadBtn: $("resetUploadBtn"),
+      backUploadBtn: $("backUploadBtn"),
+      uploadStatus: $("uploadStatus"),
+      heroTitle: $("heroTitle"),
+      heroDesc: $("heroDesc"),
+      metaGoal: $("metaGoal"),
+      metaFile: $("metaFile"),
+      resultStatus: $("resultStatus"),
+      resultLoading: $("resultLoading"),
+      resultContent: $("resultContent"),
+      t30: $("t30"),
+      t3: $("t3"),
+      t10: $("t10"),
+      core: $("core"),
+      term: $("term"),
+      speechText: $("speechText"),
+      startSpeechBtn: $("startSpeechBtn"),
+      stopSpeechBtn: $("stopSpeechBtn"),
+      manualAnalyzeBtn: $("manualAnalyzeBtn"),
+      clearSpeechBtn: $("clearSpeechBtn"),
+      speechTag: $("speechTag"),
+      speechStatus: $("speechStatus"),
+      voiceWave: $("voiceWave"),
+      voiceWaveText: $("voiceWaveText"),
+      feedbackTag: $("feedbackTag"),
+      feedbackEmpty: $("feedbackEmpty"),
+      feedbackLoading: $("feedbackLoading"),
+      feedbackBox: $("feedbackBox"),
+      missingList: $("missingList"),
+      logicList: $("logicList"),
+      termList: $("termList"),
+      overallAdvice: $("overallAdvice"),
+      toast: $("toast")
+    };
+
+    init();
+
+    function init() {
+      bindEvents();
+      initSpeechRecognition();
+      showUploadView();
+      updateResultState();
+      updateFeedbackState();
+      setVoiceWave(false);
+    }
+
+    function bindEvents() {
+      dom.sourceFile.addEventListener("change", onFileChange);
+      dom.startReviewBtn.addEventListener("click", startReview);
+      dom.resetUploadBtn.addEventListener("click", resetUpload);
+      dom.backUploadBtn.addEventListener("click", showUploadView);
+      dom.startSpeechBtn.addEventListener("click", startSpeech);
+      dom.stopSpeechBtn.addEventListener("click", stopSpeech);
+      dom.manualAnalyzeBtn.addEventListener("click", () => runFeedbackAnalysis(true));
+      dom.clearSpeechBtn.addEventListener("click", clearSpeech);
+      dom.speechText.addEventListener("input", onSpeechInput);
+
+      document.querySelectorAll("[data-copy]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const targetId = button.dataset.copy;
+          const text = $(targetId)?.textContent?.trim() || "";
+          if (!text) {
+            showToast("当前层暂无可复制内容");
+            return;
+          }
+
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast("已复制到剪贴板");
+          } catch {
+            showToast("复制失败，请手动复制");
+          }
+        });
+      });
+    }
+
+    async function onFileChange(event) {
+      const file = event.target.files?.[0];
+      if (!file) {
+        state.imageDataUrl = "";
+        state.fileName = "";
+        dom.fileMeta.textContent = "尚未上传材料。";
+        return;
+      }
+
+      try {
+        state.imageDataUrl = await fileToDataUrl(file);
+        state.fileName = file.name;
+        dom.fileMeta.textContent = `已上传：${file.name}（${Math.round(file.size / 1024)}KB）`;
+        setStatus(dom.uploadStatus, "材料已就绪，可点击“开始复习”。", false, true);
+      } catch {
+        state.imageDataUrl = "";
+        state.fileName = "";
+        dom.fileMeta.textContent = "文件读取失败，请重新上传。";
+        setStatus(dom.uploadStatus, "读取失败，请重新上传。", true);
+      }
+    }
+
+    function resetUpload() {
+      dom.sourceFile.value = "";
+      state.imageDataUrl = "";
+      state.fileName = "";
+      dom.fileMeta.textContent = "尚未上传材料。";
+      setStatus(dom.uploadStatus, "已重置上传区域");
+    }
+
+    async function startReview() {
+      if (state.generating) {
+        return;
+      }
+
+      if (!state.imageDataUrl) {
+        setStatus(dom.uploadStatus, "请先上传“教材/课文/板书/讲义/笔记（必填）”。", true);
+        showToast("请先上传课堂材料");
+        return;
+      }
+
+      state.generating = true;
+      state.result = null;
+      setStatus(dom.uploadStatus, "正在创建复习方案…");
+      showResultView();
+      setStatus(dom.resultStatus, "AI 正在分析课堂材料并生成方案…");
+      updateResultState();
+
+      try {
+        const raw = await callAI([
+          {
+            role: "system",
+            content: "你是K12课堂复习教练。请从上传材料中提取课堂知识结构，输出三层复习方案，并严格返回JSON。"
+          },
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: promptForReviewPlan()
+              },
+              {
+                type: "image_url",
+                image_url: { url: state.imageDataUrl }
+              }
+            ]
+          }
+        ]);
+
+        const data = parseJsonFromModel(raw);
+        state.result = normalizeReviewResult(data);
+        renderReviewResult(state.result);
+        setStatus(dom.resultStatus, "复习方案生成完成，建议先阅读三步走再开始复述。", false, true);
+        showToast("复习方案已生成");
+      } catch (error) {
+        setStatus(dom.resultStatus, `生成失败：${formatError(error)}`, true);
+        showToast("生成失败，请重新上传后重试");
+      } finally {
+        state.generating = false;
+        updateResultState();
+      }
+    }
+
+    function renderReviewResult(result) {
+      dom.heroTitle.textContent = result.lessonTitle || "复习任务已创建";
+      dom.heroDesc.textContent = result.lessonSummary;
+      dom.metaGoal.textContent = result.goal;
+      dom.metaFile.textContent = state.fileName || "已上传材料";
+
+      dom.t30.textContent = result.preview30s;
+      dom.t3.textContent = result.review3min;
+      dom.t10.textContent = result.deep10min;
+
+      renderChips(dom.core, result.corePoints, "暂无核心点");
+      renderChips(dom.term, result.terms, "暂无术语");
+    }
+
+    function renderChips(container, list, fallback) {
+      container.innerHTML = "";
+      const rows = list.length ? list : [fallback];
+      rows.forEach((text) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = text;
+        container.appendChild(chip);
+      });
+    }
+
+    function showUploadView() {
+      dom.uploadView.classList.remove("hidden");
+      dom.resultView.classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showResultView() {
+      dom.uploadView.classList.add("hidden");
+      dom.resultView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateResultState() {
+      dom.resultLoading.classList.toggle("hidden", !state.generating);
+      dom.resultContent.classList.toggle("hidden", state.generating || !state.result);
+      dom.startReviewBtn.disabled = state.generating;
+      dom.resetUploadBtn.disabled = state.generating;
+    }
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        state.speechSupported = false;
+        dom.speechTag.textContent = "当前浏览器不支持语音识别";
+        dom.speechTag.className = "tag warn";
+        setStatus(dom.speechStatus, "请手动输入复述文本并点击“手动分析一次”。", true);
+        return;
+      }
+
+      state.speechSupported = true;
+      dom.speechTag.textContent = "支持语音识别";
+      setStatus(dom.speechStatus, "语音识别已就绪，可开始复述。");
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = "zh-CN";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onresult = (event) => {
+        let finalText = "";
+        let interimText = "";
+
+        for (let i = event.resultIndex; i < event.results.length; i += 1) {
+          const text = event.results[i][0]?.transcript || "";
+          if (event.results[i].isFinal) {
+            finalText += `${text} `;
+          } else {
+            interimText += text;
+          }
+        }
+
+        if (finalText.trim()) {
+          state.transcript = `${state.transcript} ${finalText}`.trim();
+        }
+
+        dom.speechText.value = interimText.trim()
+          ? `${state.transcript}\n（识别中）${interimText}`.trim()
+          : state.transcript;
+
+        if (state.transcript.length >= 30) {
+          scheduleFeedbackAnalysis(false);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        setStatus(dom.speechStatus, `语音识别异常：${event.error || "未知错误"}`, true);
+      };
+
+      recognition.onend = () => {
+        if (state.keepSpeech) {
+          try {
+            recognition.start();
+            return;
+          } catch {
+            state.keepSpeech = false;
+          }
+        }
+        state.recording = false;
+        updateSpeechButtons();
+        setVoiceWave(false);
+      };
+
+      state.recognition = recognition;
+    }
+
+    function startSpeech() {
+      if (!state.speechSupported || !state.recognition) {
+        setStatus(dom.speechStatus, "当前浏览器不支持语音识别，请手动输入复述文本。", true);
+        return;
+      }
+      if (state.recording) {
+        return;
+      }
+
+      try {
+        state.recording = true;
+        state.keepSpeech = true;
+        state.recognition.start();
+        updateSpeechButtons();
+        setVoiceWave(true);
+        setStatus(dom.speechStatus, "正在识别你的口头复述…");
+      } catch (error) {
+        state.recording = false;
+        state.keepSpeech = false;
+        updateSpeechButtons();
+        setVoiceWave(false);
+        setStatus(dom.speechStatus, `启动语音失败：${formatError(error)}`, true);
+      }
+    }
+
+    function stopSpeech() {
+      if (!state.recognition || !state.recording) {
+        return;
+      }
+      state.keepSpeech = false;
+      state.recording = false;
+      state.recognition.stop();
+      updateSpeechButtons();
+      setVoiceWave(false);
+      setStatus(dom.speechStatus, "语音识别已停止。");
+    }
+
+    function updateSpeechButtons() {
+      dom.startSpeechBtn.disabled = state.recording;
+      dom.stopSpeechBtn.disabled = !state.recording;
+    }
+
+    function setVoiceWave(active) {
+      dom.voiceWave.classList.toggle("active", active);
+      dom.voiceWave.parentElement.classList.toggle("active", active);
+      dom.voiceWaveText.textContent = active ? "实时语音中" : "待机中";
+    }
+
+    function onSpeechInput() {
+      state.transcript = dom.speechText.value.trim();
+      if (state.transcript.length >= 30) {
+        scheduleFeedbackAnalysis(false);
+      }
+    }
+
+    function clearSpeech() {
+      dom.speechText.value = "";
+      state.transcript = "";
+      state.lastTranscript = "";
+      dom.feedbackTag.textContent = "等待分析";
+      setStatus(dom.speechStatus, "已清空复述文本。");
+      showToast("复述文本已清空");
+    }
+
+    function scheduleFeedbackAnalysis(immediately) {
+      if (state.debounceTimer) {
+        clearTimeout(state.debounceTimer);
+      }
+      if (immediately) {
+        runFeedbackAnalysis(false);
+      } else {
+        state.debounceTimer = setTimeout(() => runFeedbackAnalysis(false), 1300);
+      }
+    }
+
+    async function runFeedbackAnalysis(forceRun) {
+      if (state.analyzing) {
+        return;
+      }
+
+      const transcript = dom.speechText.value.replace(/\n（识别中）.*$/u, "").trim();
+      if (transcript.length < 20) {
+        if (forceRun) {
+          setStatus(dom.speechStatus, "复述文本至少 20 字再分析。", true);
+        }
+        return;
+      }
+
+      if (!forceRun && transcript === state.lastTranscript) {
+        return;
+      }
+
+      state.lastTranscript = transcript;
+      state.transcript = transcript;
+      state.analyzing = true;
+      updateFeedbackState();
+      dom.feedbackTag.textContent = "分析中";
+      setStatus(dom.speechStatus, "AI 正在分析复述内容…");
+
+      try {
+        const raw = await callAI([
+          {
+            role: "system",
+            content: "你是课堂复述诊断教练。根据参考知识与学生复述，返回漏讲点、逻辑跳步、术语误用与改进建议。严格返回JSON。"
+          },
+          {
+            role: "user",
+            content: promptForFeedback(buildReferenceData(), transcript)
+          }
+        ]);
+
+        const data = parseJsonFromModel(raw);
+        const feedback = normalizeFeedback(data);
+        renderFeedback(feedback);
+        dom.feedbackTag.textContent = "已更新";
+        setStatus(dom.speechStatus, "反馈已更新，可继续复述优化。", false, true);
+      } catch (error) {
+        dom.feedbackTag.textContent = "分析失败";
+        setStatus(dom.speechStatus, `反馈失败：${formatError(error)}`, true);
+      } finally {
+        state.analyzing = false;
+        updateFeedbackState();
+      }
+    }
+
+    function buildReferenceData() {
+      if (state.result) {
+        return {
+          lessonTitle: state.result.lessonTitle,
+          lessonSummary: state.result.lessonSummary,
+          goal: state.result.goal,
+          corePoints: state.result.corePoints,
+          terms: state.result.terms,
+          deep10min: state.result.deep10min
+        };
+      }
+      return {
+        lessonTitle: "课堂复习",
+        lessonSummary: "请基于上传课堂材料进行复述诊断",
+        goal: "表达完整、逻辑清晰",
+        corePoints: [],
+        terms: [],
+        deep10min: ""
+      };
+    }
+
+    function renderFeedback(feedback) {
+      renderList(dom.missingList, feedback.missingPoints, "当前未发现明显漏讲点，可继续补充例子。");
+      renderList(dom.logicList, feedback.logicJumps, "当前逻辑较完整，可继续优化衔接词。");
+      renderList(dom.termList, feedback.termMisuse, "当前术语使用较准确，继续保持。");
+      dom.overallAdvice.textContent = feedback.overallAdvice;
+      updateFeedbackState(true);
+    }
+
+    function renderList(node, list, fallback) {
+      node.innerHTML = "";
+      const rows = list.length ? list : [fallback];
+      rows.forEach((text) => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        node.appendChild(li);
+      });
+    }
+
+    function updateFeedbackState(hasFeedback = false) {
+      const showContent = hasFeedback || dom.missingList.children.length > 0;
+      dom.feedbackLoading.classList.toggle("hidden", !state.analyzing);
+      dom.feedbackBox.classList.toggle("hidden", state.analyzing || !showContent);
+      dom.feedbackEmpty.classList.toggle("hidden", state.analyzing || showContent);
+      dom.manualAnalyzeBtn.disabled = state.analyzing;
+    }
+
+    function promptForReviewPlan() {
+      return `请读取上传图片中的课堂内容，输出“复习方案三步走”JSON。\n\n要求：\n1. 只输出 JSON，不要 markdown。\n2. 必须包含字段：\n{\n  "lessonTitle": "课名，若未知可写课堂复习任务",\n  "lessonSummary": "一句话概括本节课重点，40~80字",\n  "goal": "本轮复习目标，20~40字",\n  "preview30s": "30秒速览，80~150字",\n  "review3min": "3分钟复习，220~350字",\n  "deep10min": "10分钟深读，450~700字",\n  "corePoints": ["核心点1"],\n  "terms": ["术语1"]\n}\n3. corePoints 输出6~10条，terms输出6~12条。\n4. 内容面向学生复习，准确、清晰。`;
+    }
+
+    function promptForFeedback(referenceData, transcript) {
+      return `请根据参考知识和学生复述内容进行诊断，只输出JSON。\n\n【参考知识】\n${JSON.stringify(referenceData, null, 2)}\n\n【学生复述】\n${transcript}\n\n【输出格式】\n{\n  "missingPoints": ["..."],\n  "logicJumps": ["..."],\n  "termMisuse": ["..."],\n  "overallAdvice": "80~150字可执行建议"\n}`;
+    }
+
+    function normalizeReviewResult(data) {
+      return {
+        lessonTitle: textOr(data.lessonTitle, "复习任务已创建"),
+        lessonSummary: textOr(data.lessonSummary, "系统已生成课堂复习路径，请按三步走完成本轮复习。"),
+        goal: textOr(data.goal, "梳理知识框架并提升复述表达"),
+        preview30s: textOr(data.preview30s, "暂无 30 秒速览内容"),
+        review3min: textOr(data.review3min, "暂无 3 分钟复习内容"),
+        deep10min: textOr(data.deep10min, "暂无 10 分钟深读内容"),
+        corePoints: listOr(data.corePoints, 10),
+        terms: listOr(data.terms, 12)
+      };
+    }
+
+    function normalizeFeedback(data) {
+      return {
+        missingPoints: listOr(data.missingPoints, 6),
+        logicJumps: listOr(data.logicJumps, 6),
+        termMisuse: listOr(data.termMisuse, 6),
+        overallAdvice: textOr(data.overallAdvice, "建议按“概念→原理→应用”顺序复述，并补齐关键术语。")
+      };
+    }
+
+    function textOr(value, fallback) {
+      return typeof value === "string" && value.trim() ? value.trim() : fallback;
+    }
+
+    function listOr(value, maxCount) {
+      if (Array.isArray(value)) {
+        return value.map((item) => (typeof item === "string" ? item.trim() : "")).filter(Boolean).slice(0, maxCount);
+      }
+      if (typeof value === "string" && value.trim()) {
+        return [value.trim()];
+      }
+      return [];
+    }
+
+    function parseJsonFromModel(raw) {
+      if (typeof raw !== "string") {
+        throw new Error("AI 返回异常，未拿到文本内容");
+      }
+
+      const text = raw.trim();
+      const direct = tryJson(text);
+      if (direct) {
+        return direct;
+      }
+
+      const fenced = text.match(/```json\s*([\s\S]*?)\s*```/iu);
+      if (fenced?.[1]) {
+        const parsed = tryJson(fenced[1].trim());
+        if (parsed) {
+          return parsed;
+        }
+      }
+
+      const start = text.indexOf("{");
+      const end = text.lastIndexOf("}");
+      if (start !== -1 && end > start) {
+        const parsed = tryJson(text.slice(start, end + 1));
+        if (parsed) {
+          return parsed;
+        }
+      }
+
+      throw new Error("AI 未返回可解析 JSON，请重试。");
+    }
+
+    function tryJson(text) {
+      try {
+        return JSON.parse(text);
+      } catch {
+        return null;
+      }
+    }
+
+    async function callAI(messages) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), APP_CONFIG.timeoutMs);
+
+      try {
+        const completion = await client.chat.completions.create(
+          { model: APP_CONFIG.model, messages, temperature: 0.4 },
+          { signal: controller.signal }
+        );
+
+        const content = completion?.choices?.[0]?.message?.content;
+        if (typeof content === "string") {
+          return content;
+        }
+
+        if (Array.isArray(content)) {
+          return content.map((part) => {
+            if (typeof part === "string") return part;
+            if (part?.type === "text") return part.text || "";
+            return "";
+          }).join("\n");
+        }
+
+        return "";
+      } catch (error) {
+        if (error?.name === "AbortError") {
+          throw new Error("AI 请求超时，请稍后重试。");
+        }
+        throw error;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("文件读取失败"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setStatus(node, message, isError = false, isOk = false) {
+      node.textContent = message;
+      node.className = `status${isError ? " err" : ""}${isOk ? " ok" : ""}`;
+    }
+
+    function formatError(error) {
+      return error?.message || "未知错误";
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      dom.toast.textContent = message;
+      dom.toast.classList.add("show");
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+      }
+      toastTimer = setTimeout(() => dom.toast.classList.remove("show"), 1800);
+    }
+  </script>
+</body>
+</html>
