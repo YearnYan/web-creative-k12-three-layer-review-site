@@ -1,0 +1,4 @@
+interface:
+  display_name: "K12 AI 单页网页"
+  short_description: "纯前端 K12 AI 功能单页（OpenAI SDK）"
+  default_prompt: "使用 $k12-ai-single-page-web，为我生成一个纯前端 K12 AI 功能单页：使用 OpenAI SDK（浏览器端）调用 https://api.linapi.net/v1/chat/completions，模型 gemini-3-pro-preview，并参考‘实时冲题/精准刷题’风格做差异化变体。"
